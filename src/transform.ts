@@ -112,7 +112,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
     hooks,
   })
 
-  const locate = createLocator({ document, content, adapter })
+  const locator = createLocator({ document, content, adapter })
   const dependencies = toDependencies(sources)
 
   if (errors.length) {
@@ -120,7 +120,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
       text: 'export {}',
       extension: '.ts',
       diagnostics: errors.map((error) => {
-        const range = error.location && 'pointer' in error.location ? locate(error.location) : undefined
+        const range = error.location && 'pointer' in error.location ? locator.locate(error.location) : undefined
         return { messageText: error.message, start: range?.start ?? 0, length: range ? range.end - range.start : 0 }
       }),
       dependencies,
@@ -139,7 +139,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
   return {
     text,
     extension: '.ts',
-    mappings: createMappings(text, content, { locate: (pointer) => locate({ pointer }), locateValue: (pointer) => locate({ pointer, value: true }) }, pointers),
+    mappings: createMappings(text, content, locator, pointers),
     dependencies,
   }
 }
