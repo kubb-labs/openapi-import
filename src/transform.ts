@@ -7,7 +7,7 @@ import { pluginTs, pluginTsName, resolverTs } from '@kubb/plugin-ts'
 import { generateModule } from 'unplugin-kubb'
 import { parse, parseDocument } from 'yaml'
 import { readOrNull } from './cache.ts'
-import { createLocator } from './locate.ts'
+import { locateValue } from './locate.ts'
 import { createMappings, type Segment } from './mappings.ts'
 
 /**
@@ -112,7 +112,6 @@ export async function transform({ fileName, content }: TransformParams, config?:
     hooks,
   })
 
-  const locator = createLocator({ document, content, adapter })
   const dependencies = toDependencies(sources)
 
   if (errors.length) {
@@ -120,7 +119,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
       text: 'export {}',
       extension: '.ts',
       diagnostics: errors.map((error) => {
-        const range = error.location && 'pointer' in error.location ? locator.locate(error.location) : undefined
+        const range = error.location && 'pointer' in error.location ? adapter?.locate?.(content, error.location) : undefined
         return { messageText: error.message, start: range?.start ?? 0, length: range ? range.end - range.start : 0 }
       }),
       dependencies,
@@ -139,7 +138,12 @@ export async function transform({ fileName, content }: TransformParams, config?:
   return {
     text,
     extension: '.ts',
-    mappings: createMappings(text, content, locator, pointers),
+    mappings: createMappings(
+      text,
+      content,
+      { locate: (pointer) => adapter?.locate?.(content, { kind: 'schema', pointer }), locateValue: (pointer) => locateValue(document, pointer) },
+      pointers,
+    ),
     dependencies,
   }
 }

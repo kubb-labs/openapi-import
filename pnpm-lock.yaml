@@ -194,9 +194,6 @@ importers:
       '@changesets/cli':
         specifier: ^3.0.3
         version: 3.0.3
-      '@kubb/adapter-oas':
-        specifier: ^5.27.0
-        version: 5.27.0(@scalar/openapi-types@0.9.10)
       '@kubb/plugin-zod':
         specifier: ^5.13.0
         version: 5.13.0(@kubb/core@5.27.0)(zod@4.6.7)

@@ -1,11 +1,17 @@
 import ts from '@typescript/typescript6'
-import type { Locator } from './locate.ts'
 
 /**
  * A span map segment in the tuple form TypeScript reads:
  * `[virtualStart, virtualLength, originalStart, originalLength, kind, features]`.
  */
 export type Segment = [number, number, number, number, number, number]
+
+type Locate = (pointer: string) => { start: number; end: number } | undefined
+
+/**
+ * Finds a spec key (`locate`) or the scalar value of a key (`locateValue`) from a JSON pointer.
+ */
+type Locators = { locate: Locate; locateValue: Locate }
 
 const kindVerbatim = 0
 const kindAlias = 2
@@ -52,12 +58,12 @@ function typeMembers(statement: ts.TypeAliasDeclaration | ts.InterfaceDeclaratio
  * schema type maps to the end of the `$ref` that points at that schema, so the rename updates it too.
  * `pointers` maps each emitted declaration name to the JSON pointer it came from.
  */
-export function createMappings(text: string, content: string, locator: Locator, pointers: Map<string, string>): Array<Segment> {
+export function createMappings(text: string, content: string, { locate, locateValue }: Locators, pointers: Map<string, string>): Array<Segment> {
   const sourceFile = ts.createSourceFile('index.ts', text, ts.ScriptTarget.Latest, true)
   const segments: Array<Segment> = []
 
   const add = (name: ts.Node, rename: boolean, pointer: string | undefined) => {
-    const range = pointer ? locator.locate({ pointer }) : undefined
+    const range = pointer ? locate(pointer) : undefined
     if (!range) return
     const verbatim = rename && content.slice(range.start, range.end) === name.getText(sourceFile)
     segments.push([
@@ -76,7 +82,7 @@ export function createMappings(text: string, content: string, locator: Locator, 
     const reference = inner.type.typeName
     const name = reference.text
     if (!isSchemaPointer(pointers.get(name))) return
-    const range = locator.locateValue(`${pointer}${inner.items ? '/items' : ''}/$ref`)
+    const range = locateValue(`${pointer}${inner.items ? '/items' : ''}/$ref`)
     if (!range) return
     // The `$ref` value may be quoted, so count the name back from the end of its text.
     const start = range.start + content.slice(range.start, range.end).replace(/['"]$/, '').length - name.length
