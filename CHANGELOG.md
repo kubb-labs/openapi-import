@@ -1,5 +1,11 @@
 # openapi-import
 
+## 0.0.20
+
+### Patch Changes
+
+- [#57](https://github.com/kubb-labs/openapi-import/pull/57) [`9610ceb`](https://github.com/kubb-labs/openapi-import/commit/9610cebfd4af9189790ababb9c4a91d229548f6b) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Find spec keys with the `locate` of the adapter the build runs with, the same lookup Kubb and Kubb Studio use, so openapi-import works with any adapter that has `locate`. With a Kubb release that has kubb-labs/kubb#4826, enum objects of a schema that mixes `oneOf` with `properties`, such as `petStatusEnum`, now link to their key in the spec.
+
 ## 0.0.19
 
 ### Patch Changes
