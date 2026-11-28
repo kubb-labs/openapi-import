@@ -1,4 +1,4 @@
-import { adapterOas } from '@kubb/adapter-oas'
+import type { Adapter } from 'kubb/kit'
 import * as yaml from 'yaml'
 
 /**
@@ -24,17 +24,18 @@ function findValue(document: yaml.Document, pointer: string): Range | undefined 
 }
 
 /**
- * Maps JSON pointers to ranges in the spec with `@kubb/adapter-oas`'s `locate`, the same lookup Kubb uses for its
- * diagnostics and Kubb Studio's source index. An unresolved `$ref` falls back to its first usage. With `value`, the range
- * is the scalar value of the key, read from the document the build already parsed.
+ * Maps JSON pointers to ranges in the spec with the `locate` of the adapter the build ran with, the same lookup Kubb uses
+ * for its diagnostics and Kubb Studio's source index. Without an adapter that has `locate`, keys get no range. With
+ * `value`, the range is the scalar value of the key, read from the document the build already parsed.
  */
 export function createLocator({
   document,
   content,
+  adapter,
 }: {
   document: yaml.Document
   content: string
+  adapter: Adapter | undefined
 }): (location: { pointer: string; ref?: string; value?: boolean }) => Range | undefined {
-  const { locate } = adapterOas()
-  return ({ pointer, ref, value }) => (value ? findValue(document, pointer) : locate?.(content, { kind: 'schema', pointer, ref }))
+  return ({ pointer, ref, value }) => (value ? findValue(document, pointer) : adapter?.locate?.(content, { kind: 'schema', pointer, ref }))
 }

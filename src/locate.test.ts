@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { adapterOas } from '@kubb/adapter-oas'
 import { parseDocument } from 'yaml'
 import { createLocator } from './locate.ts'
 
@@ -13,7 +14,7 @@ const source = [
   '      type: string',
   '',
 ].join('\n')
-const locate = createLocator({ document: parseDocument(source), content: source })
+const locate = createLocator({ document: parseDocument(source), content: source, adapter: adapterOas() })
 const text = (range: { start: number; end: number } | undefined) => range && source.slice(range.start, range.end)
 
 describe('createLocator', () => {
@@ -25,6 +26,11 @@ describe('createLocator', () => {
   test('falls back to the first usage of an unresolved $ref', () => {
     expect(text(locate({ pointer: '#/components/schemas/Owner', ref: '#/components/schemas/Owner' }))).toBe("'#/components/schemas/Owner'")
     expect(locate({ pointer: '#/components/schemas/Missing' })).toBeUndefined()
+  })
+
+  test('places no key without an adapter that has locate', () => {
+    const withoutAdapter = createLocator({ document: parseDocument(source), content: source, adapter: undefined })
+    expect(withoutAdapter({ pointer: '#/components/schemas/Pet' })).toBeUndefined()
   })
 
   test('locates the value of a $ref', () => {

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import ts from '@typescript/typescript6'
 import type { UserConfig } from 'kubb'
-import { Hookable, type KubbHooks } from 'kubb/kit'
+import { type Adapter, Hookable, type KubbHooks } from 'kubb/kit'
 import { pluginTs, pluginTsName, resolverTs } from '@kubb/plugin-ts'
 import { generateModule } from 'unplugin-kubb'
 import { parse, parseDocument } from 'yaml'
@@ -94,6 +94,11 @@ export async function transform({ fileName, content }: TransformParams, config?:
 
   const hooks = new Hookable<KubbHooks>()
   const pointers = new Map<string, string>()
+  // The adapter the build runs with places pointers in the spec, so any adapter with `locate` works.
+  let adapter: Adapter | undefined
+  hooks.hook('kubb:build:start', (context) => {
+    adapter = context.adapter
+  })
   hooks.hook('kubb:build:end', ({ files }) => {
     for (const source of files.flatMap((file) => file.sources)) {
       if (source.name && source.pointer) pointers.set(source.name, source.pointer)
@@ -107,7 +112,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
     hooks,
   })
 
-  const locate = createLocator({ document, content })
+  const locate = createLocator({ document, content, adapter })
   const dependencies = toDependencies(sources)
 
   if (errors.length) {
