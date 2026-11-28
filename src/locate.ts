@@ -25,7 +25,7 @@ function findValue(document: yaml.Document, pointer: string): Range | undefined 
 
 /**
  * Maps JSON pointers to ranges in the spec with the `locate` of the adapter the build ran with, the same lookup Kubb uses
- * for its diagnostics and Kubb Studio's source index. Without an adapter that has `locate`, keys get no range. With
+ * for its diagnostics and Kubb Studio's code index. Without an adapter that has `locate`, keys get no range. With
  * `value`, the range is the scalar value of the key, read from the document the build already parsed.
  */
 export function createLocator({
