@@ -13,7 +13,7 @@ const source = [
   '      type: string',
   '',
 ].join('\n')
-const locate = createLocator(parseDocument(source))
+const locate = createLocator({ document: parseDocument(source), content: source })
 const text = (range: { start: number; end: number } | undefined) => range && source.slice(range.start, range.end)
 
 describe('createLocator', () => {
@@ -25,5 +25,9 @@ describe('createLocator', () => {
   test('falls back to the first usage of an unresolved $ref', () => {
     expect(text(locate({ pointer: '#/components/schemas/Owner', ref: '#/components/schemas/Owner' }))).toBe("'#/components/schemas/Owner'")
     expect(locate({ pointer: '#/components/schemas/Missing' })).toBeUndefined()
+  })
+
+  test('locates the value of a $ref', () => {
+    expect(text(locate({ pointer: '#/components/schemas/Pet/properties/owner/$ref', value: true }))).toBe("'#/components/schemas/Owner'")
   })
 })

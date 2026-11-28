@@ -1,3 +1,4 @@
+import { adapterOas } from '@kubb/adapter-oas'
 import * as yaml from 'yaml'
 
 /**
@@ -10,49 +11,30 @@ const toRange = ([start, end]: yaml.Range): Range => ({ start, end })
 const unescapeToken = (token: string) => token.replaceAll('~1', '/').replaceAll('~0', '~')
 
 /**
- * Walks a JSON pointer through maps and sequences; the range is the last key or item it reached,
- * or with `value` the scalar value of that key.
+ * The range of the scalar value at `pointer`, such as the target of a `$ref`. `@kubb/adapter-oas` places keys only.
  */
-function findPointer(document: yaml.Document, pointer: string, value = false): Range | undefined {
+function findValue(document: yaml.Document, pointer: string): Range | undefined {
   const tokens = pointer.replace(/^#/, '').split('/').slice(1).map(unescapeToken)
-  const reached = tokens.reduce<{ node: unknown; range: Range | undefined } | undefined>(
-    (at, token) => {
-      if (yaml.isMap(at?.node)) {
-        const pair = at.node.items.find((item) => yaml.isScalar(item.key) && String(item.key.value) === token)
-        return pair && yaml.isScalar(pair.key) && pair.key.range ? { node: pair.value, range: toRange(pair.key.range) } : undefined
-      }
-      if (yaml.isSeq(at?.node)) {
-        const item = at.node.items[Number(token)]
-        return yaml.isNode(item) && item.range ? { node: item, range: toRange(item.range) } : undefined
-      }
-      return undefined
-    },
-    { node: document.contents, range: undefined },
-  )
-  if (!value) return reached?.range
-  return yaml.isScalar(reached?.node) && reached.node.range ? toRange(reached.node.range) : undefined
+  const node = tokens.reduce<unknown>((at, token) => {
+    if (yaml.isMap(at)) return at.items.find((item) => yaml.isScalar(item.key) && String(item.key.value) === token)?.value
+    if (yaml.isSeq(at)) return at.items[Number(token)]
+    return undefined
+  }, document.contents)
+  return yaml.isScalar(node) && node.range ? toRange(node.range) : undefined
 }
 
 /**
- * The first `$ref` whose value is `ref`.
+ * Maps JSON pointers to ranges in the spec with `@kubb/adapter-oas`'s `locate`, the same lookup Kubb uses for its
+ * diagnostics and Kubb Studio's source index. An unresolved `$ref` falls back to its first usage. With `value`, the range
+ * is the scalar value of the key, read from the document the build already parsed.
  */
-function findRefUsage(document: yaml.Document, ref: string): Range | undefined {
-  let found: Range | undefined
-  yaml.visit(document, {
-    Pair(_, { key, value }) {
-      if (!yaml.isScalar(key) || key.value !== '$ref' || !yaml.isScalar(value) || value.value !== ref || !value.range) return
-      found = toRange(value.range)
-      return yaml.visit.BREAK
-    },
-  })
-  return found
-}
-
-/**
- * Maps JSON pointers to ranges in an already parsed spec, the same way `@kubb/adapter-oas`'s
- * `locate` does from the spec text. Reusing the document the build parsed saves a second parse of
- * the spec on every transform. An unresolved `$ref` falls back to its first usage.
- */
-export function createLocator(document: yaml.Document): (location: { pointer: string; ref?: string; value?: boolean }) => Range | undefined {
-  return ({ pointer, ref, value }) => findPointer(document, pointer, value) ?? (ref ? findRefUsage(document, ref) : undefined)
+export function createLocator({
+  document,
+  content,
+}: {
+  document: yaml.Document
+  content: string
+}): (location: { pointer: string; ref?: string; value?: boolean }) => Range | undefined {
+  const { locate } = adapterOas()
+  return ({ pointer, ref, value }) => (value ? findValue(document, pointer) : locate?.(content, { kind: 'schema', pointer, ref }))
 }

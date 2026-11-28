@@ -62,6 +62,7 @@
     "typecheck:example": "pnpm --filter openapi-import-pet-store typecheck"
   },
   "dependencies": {
+    "@kubb/adapter-oas": "^5.27.0",
     "@kubb/plugin-ts": "^5.7.3",
     "@typescript/typescript6": "^6.0.2",
     "unplugin-kubb": "^5.27.0",

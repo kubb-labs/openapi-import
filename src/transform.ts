@@ -107,7 +107,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
     hooks,
   })
 
-  const locate = createLocator(document)
+  const locate = createLocator({ document, content })
   const dependencies = toDependencies(sources)
 
   if (errors.length) {
