@@ -2,12 +2,12 @@ import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import ts from '@typescript/typescript6'
 import type { UserConfig } from 'kubb'
-import { Hookable, type KubbHooks } from 'kubb/kit'
+import { type Adapter, Hookable, type KubbHooks } from 'kubb/kit'
 import { pluginTs, pluginTsName, resolverTs } from '@kubb/plugin-ts'
 import { generateModule } from 'unplugin-kubb'
 import { parse, parseDocument } from 'yaml'
 import { readOrNull } from './cache.ts'
-import { createLocator } from './locate.ts'
+import { locateValue } from './locate.ts'
 import { createMappings, type Segment } from './mappings.ts'
 
 /**
@@ -94,6 +94,11 @@ export async function transform({ fileName, content }: TransformParams, config?:
 
   const hooks = new Hookable<KubbHooks>()
   const pointers = new Map<string, string>()
+  // The adapter the build runs with places pointers in the spec, so any adapter with `locate` works.
+  let adapter: Adapter | undefined
+  hooks.hook('kubb:build:start', (context) => {
+    adapter = context.adapter
+  })
   hooks.hook('kubb:build:end', ({ files }) => {
     for (const source of files.flatMap((file) => file.sources)) {
       if (source.name && source.pointer) pointers.set(source.name, source.pointer)
@@ -107,7 +112,6 @@ export async function transform({ fileName, content }: TransformParams, config?:
     hooks,
   })
 
-  const locate = createLocator(document)
   const dependencies = toDependencies(sources)
 
   if (errors.length) {
@@ -115,7 +119,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
       text: 'export {}',
       extension: '.ts',
       diagnostics: errors.map((error) => {
-        const range = error.location && 'pointer' in error.location ? locate(error.location) : undefined
+        const range = error.location && 'pointer' in error.location ? adapter?.locate?.(content, error.location) : undefined
         return { messageText: error.message, start: range?.start ?? 0, length: range ? range.end - range.start : 0 }
       }),
       dependencies,
@@ -134,7 +138,12 @@ export async function transform({ fileName, content }: TransformParams, config?:
   return {
     text,
     extension: '.ts',
-    mappings: createMappings(text, content, { locate: (pointer) => locate({ pointer }), locateValue: (pointer) => locate({ pointer, value: true }) }, pointers),
+    mappings: createMappings(
+      text,
+      content,
+      { locate: (pointer) => adapter?.locate?.(content, { kind: 'schema', pointer }), locateValue: (pointer) => locateValue(document, pointer) },
+      pointers,
+    ),
     dependencies,
   }
 }
