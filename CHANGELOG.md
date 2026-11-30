@@ -1,5 +1,19 @@
 # openapi-import
 
+## 0.0.23
+
+### Patch Changes
+
+- [#63](https://github.com/kubb-labs/openapi-import/pull/63) [`906dfae`](https://github.com/kubb-labs/openapi-import/commit/906dfae7d36e8728d11aa2a2a396c81de9da60af) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Update `@kubb/plugin-ts` to 6.0.4. Property comments in the imported types no longer end with `@type`.
+  
+  ```diff
+     /**
+      * @example 10
+  -   * @type integer | undefined
+      */
+     id?: bigint
+  ```
+
 ## 0.0.22
 
 ### Patch Changes
