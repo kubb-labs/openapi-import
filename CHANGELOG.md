@@ -1,5 +1,11 @@
 # openapi-import
 
+## 0.0.25
+
+### Patch Changes
+
+- [#68](https://github.com/kubb-labs/openapi-import/pull/68) [`681797a`](https://github.com/kubb-labs/openapi-import/commit/681797a1b92b922ab4ff9f935475c4d333268e93) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Update Kubb to 5.32.0.
+
 ## 0.0.24
 
 ### Patch Changes
