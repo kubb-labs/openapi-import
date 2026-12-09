@@ -9,9 +9,9 @@
     "typecheck": "tsc --runExternalCode"
   },
   "dependencies": {
-    "@kubb/plugin-ts": "^6.0.4",
-    "@kubb/plugin-zod": "^5.13.5",
-    "kubb": "^5.34.0",
+    "@kubb/plugin-ts": "^6.0.11",
+    "@kubb/plugin-zod": "^5.13.11",
+    "kubb": "^5.39.0",
     "openapi-import": "workspace:*",
     "zod": "^4.6.7"
   },
