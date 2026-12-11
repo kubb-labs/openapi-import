@@ -73,7 +73,7 @@
     "@kubb/plugin-zod": "^5.13.11",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
-    "kubb": "^5.41.2",
+    "kubb": "^5.41.5",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.96.0",
     "tsdown": "^0.23.8",
