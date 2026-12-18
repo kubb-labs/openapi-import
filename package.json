@@ -74,7 +74,7 @@
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "kubb": "^5.42.0",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "tsdown": "^0.23.10",
     "typescript": "7.1.0-beta",
