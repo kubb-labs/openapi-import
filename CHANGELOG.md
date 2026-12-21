@@ -1,5 +1,15 @@
 # openapi-import
 
+## 0.0.30
+
+### Patch Changes
+
+- [#82](https://github.com/kubb-labs/openapi-import/pull/82) [`a054795`](https://github.com/kubb-labs/openapi-import/commit/a054795de13b0b4d3a43eb3a90acd441aa2e41ad) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Update Kubb to 5.42.0.
+
+- [#85](https://github.com/kubb-labs/openapi-import/pull/85) [`9c857fe`](https://github.com/kubb-labs/openapi-import/commit/9c857fe8a5173289cad451124bbe4e624cf0c295) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Support the stable TypeScript 7.1 release. The README now installs `typescript` instead of `typescript@beta`.
+
+- [#84](https://github.com/kubb-labs/openapi-import/pull/84) [`b058d1a`](https://github.com/kubb-labs/openapi-import/commit/b058d1a2389ce3a27a9b537697836f7f590c5e59) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Update `@kubb/plugin-ts` to 6.0.14.
+
 ## 0.0.29
 
 ### Patch Changes
