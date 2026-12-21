@@ -1,5 +1,11 @@
 # openapi-import
 
+## 0.0.31
+
+### Patch Changes
+
+- [#87](https://github.com/kubb-labs/openapi-import/pull/87) [`354c72e`](https://github.com/kubb-labs/openapi-import/commit/354c72eaad40f0083c875e0c0342c5877d536c64) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Update @kubb/plugin-ts to 6.0.15.
+
 ## 0.0.30
 
 ### Patch Changes
