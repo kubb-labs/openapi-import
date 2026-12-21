@@ -14,7 +14,7 @@ const pet: Pet = { name: 'Rex', photoUrls: [], status: 'available' }
 Autocomplete, type errors and go to definition come straight from the spec. When the spec changes, the types change with it.
 
 > [!WARNING]
-> Experimental. It needs TypeScript 7.1.0-beta or later, which adds [content mappers](https://github.com/microsoft/typescript-go/pull/4712): packages that tell the compiler how to read a file type it does not know.
+> Experimental. It needs TypeScript 7.1 or later, which adds [content mappers](https://github.com/microsoft/typescript-go/pull/4712): packages that tell the compiler how to read a file type it does not know.
 
 ## Why
 
@@ -24,10 +24,10 @@ Most projects turn an OpenAPI spec into TypeScript with a code generator. You ru
 
 ## Quick start
 
-Install it with Kubb, which generates the types, and the TypeScript beta:
+Install it with Kubb, which generates the types, and TypeScript:
 
 ```bash
-pnpm add -D openapi-import kubb typescript@beta
+pnpm add -D openapi-import kubb typescript
 ```
 
 Register the mapper in `tsconfig.json`:
