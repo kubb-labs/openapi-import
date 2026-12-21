@@ -134,6 +134,7 @@ Leave `input` out of the config to import specs only. With an `input`, the bundl
 - Files that `kubb.config.ts` imports are not watched. Restart the TypeScript server after you change them.
 - A `$ref` to a URL is fetched on each rebuild but not watched. Edit the spec or restart the TypeScript server to pick up a change to it.
 - `$ref` files are watched from the start for specs under the `tsconfig.json` folder. For a spec outside it, they are watched from the next time the project reloads, such as after a change to `kubb.config.ts`.
+- A JSON spec can't use an extension that ends in `.json`, such as `.openapi.json`. TypeScript refuses it with error TS18066 because `.json` is a built-in extension. Give the file another ending, such as `.openapijson`, and list it in `extensions`.
 - A changed spec rebuilds all of its types: about 0.4 s for a 10 KB spec and 2.6 s for a 1.4 MB spec.
 
 ## Sponsors
