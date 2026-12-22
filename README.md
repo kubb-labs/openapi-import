@@ -1,7 +1,30 @@
-# openapi-import
+<div align="center">
+  <a href="https://kubb.dev" target="_blank" rel="noopener noreferrer">
+    <img src="https://kubb.dev/og.png" alt="Kubb banner">
+  </a>
+
+[![npm version][npm-version-src]][npm-version-href]
+[![npm downloads][npm-downloads-src]][npm-downloads-href]
+[![Stars][stars-src]][stars-href]
+[![License][license-src]][license-href]
+[![Node][node-src]][node-href]
+[![OC Backers][oc-backers-src]][oc-backers-href]
+
+<h4>
+<a href="https://kubb.dev/docs/5.x/integrations/openapi-import" target="_blank">Documentation</a>
+<span> · </span>
+<a href="https://github.com/kubb-labs/openapi-import/issues/" target="_blank">Report Bug</a>
+<span> · </span>
+<a href="https://github.com/kubb-labs/openapi-import/issues/" target="_blank">Request Feature</a>
+</h4>
+</div>
 
 > [!IMPORTANT]
 > **We are looking for maintainers.** Want to help shape Kubb? Email [kubb@kubb.dev](mailto:kubb@kubb.dev) or chat with us on [Discord](https://discord.gg/shfBFeczrm).
+
+<br />
+
+# openapi-import
 
 Import an OpenAPI spec in TypeScript and get types for it, without generating any files. Given `petStore.openapi.yaml`:
 
@@ -205,3 +228,18 @@ Leave `input` out of the config to import specs only. With an `input`, the bundl
     <img src="https://raw.githubusercontent.com/stijnvanhulle/sponsors/main/sponsors.svg" alt="My sponsors" />
   </a>
 </p>
+
+<!-- Badges -->
+
+[npm-version-src]: https://shieldcn.dev/npm/v/openapi-import.svg?variant=secondary&size=xs&theme=zinc&mode=dark
+[npm-version-href]: https://npmx.dev/package/openapi-import
+[npm-downloads-src]: https://shieldcn.dev/npm/dm/openapi-import.svg?variant=secondary&size=xs&theme=zinc&mode=dark
+[npm-downloads-href]: https://npmx.dev/package/openapi-import
+[stars-src]: https://shieldcn.dev/github/stars/kubb-labs/openapi-import.svg?variant=secondary&size=xs&theme=zinc&mode=dark
+[stars-href]: https://github.com/kubb-labs/openapi-import
+[license-src]: https://shieldcn.dev/npm/license/openapi-import.svg?variant=secondary&size=xs&theme=zinc
+[license-href]: https://github.com/kubb-labs/openapi-import/blob/main/LICENSE
+[node-src]: https://shieldcn.dev/npm/node/openapi-import.svg?variant=secondary&size=xs&theme=zinc&mode=dark
+[node-href]: https://npmx.dev/package/openapi-import
+[oc-backers-src]: https://shieldcn.dev/opencollective/backers/kubb.svg?variant=secondary&size=xs&theme=zinc&mode=dark
+[oc-backers-href]: https://opencollective.com/kubb
