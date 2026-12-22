@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { createDecoder, encode, type Message } from './rpc.ts'
@@ -95,6 +95,15 @@ describe('server', () => {
     expect(opened!.result).not.toHaveProperty('optionDiagnostics')
     expect(result.text).toContain('export type Pet = {')
     expect(result.text).not.toContain('z.object(')
+  })
+
+  test('watches external $ref files when the tsconfig entry has no extensions', async () => {
+    const project = path.join(dir, 'external-ref')
+    await cp(path.join(repo, 'fixtures/external-ref'), project, { recursive: true })
+    await writeFile(path.join(project, 'tsconfig.json'), JSON.stringify({ contentMappers: [{ package: 'openapi-import' }] }))
+    const [opened] = await send([{ method: 'openProject', params: { projectHandle: 'p', configFileName: path.join(project, 'tsconfig.json') } }])
+
+    expect(opened!.result).toMatchObject({ watchedFiles: expect.arrayContaining([path.join(project, 'schemas/pet.yaml')]) })
   })
 
   test('runs plugin-ts when the config of a parent folder is for another spec', async () => {

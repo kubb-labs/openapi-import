@@ -3,12 +3,25 @@
 > [!IMPORTANT]
 > **We are looking for maintainers.** Want to help shape Kubb? Email [kubb@kubb.dev](mailto:kubb@kubb.dev) or chat with us on [Discord](https://discord.gg/shfBFeczrm).
 
-Import an OpenAPI spec in TypeScript and get types for it, without generating any files.
+Import an OpenAPI spec in TypeScript and get types for it, without generating any files. Given `petStore.openapi.yaml`:
+
+```yaml
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [available, pending, sold] }
+```
+
+Import its types by name:
 
 ```ts
 import type { Pet } from './petStore.openapi.yaml'
 
-const pet: Pet = { name: 'Rex', photoUrls: [], status: 'available' }
+const pet: Pet = { name: 'Rex', status: 'available' }
 ```
 
 Autocomplete, type errors and go to definition come straight from the spec. When the spec changes, the types change with it.
@@ -22,37 +35,59 @@ Most projects turn an OpenAPI spec into TypeScript with a code generator. You ru
 
 `openapi-import` skips that step. The spec is the module you import, so there is nothing to regenerate, and the editor links every type back to its key in the spec.
 
-## Quick start
+## Setup
 
-Install it with Kubb, which generates the types, and TypeScript:
+### Install
+
+You need TypeScript 7.1 or later and Node 22.12 or later. Kubb generates the types:
 
 ```bash
 pnpm add -D openapi-import kubb typescript
 ```
 
+### TypeScript
+
 Register the mapper in `tsconfig.json`:
 
 ```json
 {
-  "contentMappers": [{ "package": "openapi-import", "extensions": [".openapi.yaml", ".openapi.yml"] }]
+  "contentMappers": [{ "package": "openapi-import" }]
 }
 ```
 
-Name your spec `<name>.openapi.yaml`, such as `petStore.openapi.yaml`, and import from it:
+It maps `.openapi.yaml` and `.openapi.yml`. To use other endings, add an `extensions` list to the entry. The list replaces these two, so repeat the ones you still need.
 
-```ts
-import type { GetPetByIdPath, GetPetByIdResponse, Pet } from './petStore.openapi.yaml'
+TypeScript runs the mapper only with `--runExternalCode`, so pass it to `tsc`:
+
+```json
+{
+  "scripts": {
+    "typecheck": "tsc --noEmit --runExternalCode"
+  }
+}
 ```
 
-Run the type check. TypeScript runs the mapper only with `--runExternalCode`:
+With npm, `tsc` runs TypeScript 6. Use `node node_modules/typescript/bin/tsc` in the script instead.
 
-```bash
-tsc --noEmit --runExternalCode
+### Editor
+
+In VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview) and point it at the TypeScript in your project, so the editor and `tsc` use the same version:
+
+```jsonc
+// .vscode/settings.json
+{
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/typescript",
+}
 ```
 
-With npm, `tsc` runs TypeScript 6. Run `node node_modules/typescript/bin/tsc` instead. VS Code only passes `--runExternalCode` in trusted workspaces.
+Then trust the workspace. VS Code ignores content mappers in a workspace you don't trust.
 
-[`examples/pet-store`](./examples/pet-store) has a working setup.
+### Bundler
+
+Types need no bundler setup. To import values such as Zod schemas, see [Use values at run time](#use-values-at-run-time).
+
+[`examples/pet-store`](./examples/pet-store) has a working TypeScript setup.
 
 ## What you can import
 
@@ -72,9 +107,20 @@ Each schema and operation in the spec becomes a type. Schema types keep the name
 
 - Hover, go to definition and find references jump from each name in the table to its key in the spec.
 - Renaming a schema type renames its key in the spec, and the `$ref`s on a property, an array item or a schema alias that point at it. Update other `$ref`s, such as inside `allOf` or a response, yourself.
-- Spec errors, such as an unresolved `$ref`, show on the key they point at.
+- [Spec errors](#errors) show in the spec, on the line that causes them.
 - A `$ref` to another file, such as `./schemas/pet.yaml`, is read from disk. Editing that file updates the types and errors, the same as editing the spec.
-- `tsc --runExternalCode` reports the same errors in CI.
+
+## Errors
+
+A mistake in the spec is a TypeScript error at its place in the spec, in the editor and in CI:
+
+```
+$ tsc --noEmit --runExternalCode
+petStore.openapi.yaml:336:17 - error kubb0: Could not find a definition for #/components/schemas/Categry.
+
+336           $ref: '#/components/schemas/Categry'
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
 
 ## Add Zod schemas and more
 
@@ -101,7 +147,7 @@ Put the config next to `tsconfig.json` or in a parent folder. The editor picks u
 
 ## Use values at run time
 
-`tsc` only checks types and does not emit the spec as JavaScript. Values such as `petSchema` need your bundler to load the spec. Add `kubb()` from `kubb/vite`, `kubb/webpack`, `kubb/rollup` or another entry, without a `config` option, so it reads the same `kubb.config.ts`:
+`tsc` only checks types and does not emit the spec as JavaScript. Values such as `petSchema` need your bundler to load the spec. Add `kubb()` to its `plugins`, without a `config` option, so it reads the same `kubb.config.ts`:
 
 ```ts
 // vite.config.ts
@@ -112,6 +158,17 @@ export default defineConfig({
   plugins: [kubb()],
 })
 ```
+
+Each bundler has its own import:
+
+| Bundler  | Import                             |
+| -------- | ---------------------------------- |
+| Vite     | `import kubb from 'kubb/vite'`     |
+| Rollup   | `import kubb from 'kubb/rollup'`   |
+| Rolldown | `import kubb from 'kubb/rolldown'` |
+| webpack  | `import kubb from 'kubb/webpack'`  |
+| Rspack   | `import kubb from 'kubb/rspack'`   |
+| esbuild  | `import kubb from 'kubb/esbuild'`  |
 
 The types and the values then come from the same import:
 

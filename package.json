@@ -89,6 +89,10 @@
       "exec": [
         "node",
         "dist/server.js"
+      ],
+      "extensions": [
+        ".openapi.yaml",
+        ".openapi.yml"
       ]
     }
   },

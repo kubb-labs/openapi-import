@@ -3,6 +3,7 @@ import { globSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import ts from '@typescript/typescript6'
 import { selectConfig } from 'unplugin-kubb'
+import manifest from '../package.json'
 import { cacheTransform, readOrNull } from './cache.ts'
 import { loadProjectConfig, type ProjectConfig } from './config.ts'
 import { createDecoder, encode, type Message } from './rpc.ts'
@@ -23,14 +24,17 @@ const dependencies = new Set<string>()
 
 /**
  * The files that external `$ref`s read in the specs under the tsconfig folder, outside
- * `node_modules`, with an extension that `contentMappers` maps to this package. TypeScript only
- * watches what `openProject` returns, so these are found before the first transform.
+ * `node_modules`, with an extension that `contentMappers` maps to this package. An entry without
+ * `extensions` uses the ones in `package.json`, as TypeScript does. TypeScript only watches what
+ * `openProject` returns, so these are found before the first transform.
  */
 async function findDependencies(configFileName: string): Promise<Array<string>> {
   const { config } = ts.readConfigFile(configFileName, ts.sys.readFile)
   const mappers: Array<{ package?: string; extensions?: Array<string> }> = config?.contentMappers ?? []
   // shortcut: a `contentMappers` entry that comes from `extends` is not read, look it up too if someone relies on it.
-  const extensions = mappers.filter((mapper) => mapper.package === 'openapi-import').flatMap((mapper) => mapper.extensions ?? [])
+  const extensions = mappers
+    .filter((mapper) => mapper.package === 'openapi-import')
+    .flatMap((mapper) => mapper.extensions ?? manifest.typescript.contentMapper.extensions)
   if (!extensions.length) return []
 
   const dir = dirname(configFileName)

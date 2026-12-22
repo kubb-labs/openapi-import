@@ -5,7 +5,7 @@ import type { UserConfig } from 'kubb'
 import { type Adapter, Hookable, type KubbHooks } from 'kubb/kit'
 import { pluginTs, pluginTsName, resolverTs } from '@kubb/plugin-ts'
 import { generateModule } from 'unplugin-kubb'
-import { parse, parseDocument } from 'yaml'
+import { isMap, parseDocument } from 'yaml'
 import { readOrNull } from './cache.ts'
 import { locateValue } from './locate.ts'
 import { createMappings, type Segment } from './mappings.ts'
@@ -42,8 +42,10 @@ const toDependencies = (sources: Array<string>) => Object.fromEntries(sources.fi
  * The files that external `$ref`s in the spec at `fileName` read, with the spec as saved on disk.
  */
 export async function readDependencies(fileName: string): Promise<Array<string>> {
-  const input = parse(await readFile(fileName, 'utf8'))
-  const { sources } = await generateModule({ root: dirname(fileName), input, config: { output: { path: '.' }, plugins: [] } })
+  const document = parseDocument(await readFile(fileName, 'utf8'))
+  if (document.errors.length || !isMap(document.contents)) return []
+
+  const { sources } = await generateModule({ root: dirname(fileName), input: document.toJS(), config: { output: { path: '.' }, plugins: [] } })
   return sources.filter((source) => !isUrl(source))
 }
 
@@ -88,7 +90,20 @@ export async function transform({ fileName, content }: TransformParams, config?:
     return {
       text: 'export {}',
       extension: '.ts',
-      diagnostics: document.errors.map((error) => ({ messageText: error.message, start: error.pos[0], length: error.pos[1] - error.pos[0] })),
+      // yaml places an error in a cut-off spec one character past the end, and TypeScript refuses a whole response with such a range.
+      diagnostics: document.errors.map((error) => {
+        const [start, end] = error.pos.map((offset) => Math.min(offset, content.length)) as [number, number]
+        return { messageText: error.message, start, length: end - start }
+      }),
+    }
+  }
+
+  // Kubb reads a string input as a file path, and throws on an empty one.
+  if (!isMap(document.contents)) {
+    return {
+      text: 'export {}',
+      extension: '.ts',
+      diagnostics: [{ messageText: 'This file is not an OpenAPI spec. It is empty or its top level is not an object.', start: 0, length: 0 }],
     }
   }
 
