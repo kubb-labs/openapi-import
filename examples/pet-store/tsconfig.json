@@ -9,8 +9,7 @@
   },
   "contentMappers": [
     {
-      "package": "openapi-import",
-      "extensions": [".openapi.yaml", ".openapi.yml"]
+      "package": "openapi-import"
     }
   ],
   "include": ["./src/**/*", "./kubb.config.ts"]

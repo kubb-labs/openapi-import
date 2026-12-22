@@ -34,9 +34,11 @@ Register the mapper in `tsconfig.json`:
 
 ```json
 {
-  "contentMappers": [{ "package": "openapi-import", "extensions": [".openapi.yaml", ".openapi.yml"] }]
+  "contentMappers": [{ "package": "openapi-import" }]
 }
 ```
+
+It maps `.openapi.yaml` and `.openapi.yml`. To use other endings, add an `extensions` list to the entry. The list replaces these two, so repeat the ones you still need.
 
 Name your spec `<name>.openapi.yaml`, such as `petStore.openapi.yaml`, and import from it:
 

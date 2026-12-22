@@ -50,6 +50,20 @@ describe('transform', () => {
     expect(diagnostic!.start).toBeGreaterThan(content.indexOf('info'))
   })
 
+  test.each(['openapi: "3.0', 'openapi: 3.0.3\ninfo: {title: a'])('keeps the error of a cut-off spec inside the file: %j', async (content) => {
+    const { diagnostics = [] } = await transform({ fileName, content })
+
+    expect(diagnostics).not.toHaveLength(0)
+    for (const { start, length } of diagnostics) expect(start + length).toBeLessThanOrEqual(content.length)
+  })
+
+  test.each(['', '# only a comment\n', './petStore.openapi.yaml', '- a\n'])('reports a file whose top level is not an object: %j', async (content) => {
+    const result = await transform({ fileName, content })
+
+    expect(result.text).toBe('export {}')
+    expect(result.diagnostics).toEqual([{ messageText: expect.stringContaining('not an OpenAPI spec'), start: 0, length: 0 }])
+  })
+
   test('places a spec error on the key it points at', async () => {
     const content = [
       'openapi: 3.0.0',
