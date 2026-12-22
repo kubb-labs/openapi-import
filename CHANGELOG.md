@@ -1,5 +1,13 @@
 # openapi-import
 
+## 0.0.32
+
+### Patch Changes
+
+- [#90](https://github.com/kubb-labs/openapi-import/pull/90) [`e52127c`](https://github.com/kubb-labs/openapi-import/commit/e52127ce83044eddd4e62ac404d4278cecc0b454) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Show the real error for a broken spec. A spec cut off at the end or an empty spec no longer fails with TS18069, and a file that holds only text is no longer read as a path to another spec.
+
+- [#90](https://github.com/kubb-labs/openapi-import/pull/90) [`e52127c`](https://github.com/kubb-labs/openapi-import/commit/e52127ce83044eddd4e62ac404d4278cecc0b454) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - `extensions` is now optional in the `contentMappers` entry of `tsconfig.json`. `{ "package": "openapi-import" }` maps `.openapi.yaml` and `.openapi.yml`.
+
 ## 0.0.31
 
 ### Patch Changes
