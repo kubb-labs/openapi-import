@@ -64,7 +64,7 @@
   "dependencies": {
     "@kubb/plugin-ts": "^6.0.15",
     "@typescript/typescript6": "^6.0.2",
-    "unplugin-kubb": "^5.42.0",
+    "unplugin-kubb": "^5.43.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
@@ -73,9 +73,9 @@
     "@kubb/plugin-zod": "^5.14.4",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
-    "kubb": "^5.42.0",
+    "kubb": "^5.43.0",
     "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "tsdown": "^0.23.11",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
