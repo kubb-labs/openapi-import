@@ -62,7 +62,7 @@ Most projects turn an OpenAPI spec into TypeScript with a code generator. You ru
 
 ### Install
 
-You need TypeScript 7.1 or later and Node 22.12 or later. Kubb generates the types:
+You need TypeScript 7.1 or later and Node 22.12 or later. Kubb v6 needs Node 24.11 or later. Kubb generates the types:
 
 ```bash
 pnpm add -D openapi-import kubb typescript

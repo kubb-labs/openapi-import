@@ -192,7 +192,7 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       unplugin-kubb:
-        specifier: ^5.45.0
+        specifier: ^5.45.0 || ^6.0.0-beta.0
         version: 5.45.0(@scalar/openapi-types@0.9.10)(rolldown@1.5.1)(vite@8.3.7(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
       yaml:
         specifier: ^2.9.1
