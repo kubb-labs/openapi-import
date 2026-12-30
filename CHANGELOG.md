@@ -1,5 +1,11 @@
 # openapi-import
 
+## 0.0.35
+
+### Patch Changes
+
+- [#98](https://github.com/kubb-labs/openapi-import/pull/98) [`534b3d3`](https://github.com/kubb-labs/openapi-import/commit/534b3d34f8e86b64f74810b7efcc63aefb5c5505) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Support the new hook names of the coming Kubb v6 beta, next to the v5 names.
+
 ## 0.0.34
 
 ### Patch Changes
