@@ -1,5 +1,11 @@
 # openapi-import
 
+## 0.0.36
+
+### Patch Changes
+
+- [#100](https://github.com/kubb-labs/openapi-import/pull/100) [`d68792a`](https://github.com/kubb-labs/openapi-import/commit/d68792ac21a23dae5470937213f0ae076d2d9d7c) Thanks [@stijnvanhulle](https://github.com/stijnvanhulle)! - Support the hook `kubb:plugins:done` of the coming Kubb v6 beta, next to `kubb:plugins:end`.
+
 ## 0.0.35
 
 ### Patch Changes
