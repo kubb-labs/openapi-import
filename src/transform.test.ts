@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pluginTs } from '@kubb/plugin-ts'
 import { pluginZod } from '@kubb/plugin-zod'
-import { describe, expect, test } from 'vitest'
+import { Hookable } from 'kubb/kit'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { readDependencies, transform } from './transform.ts'
 
 const fileName = path.resolve(import.meta.dirname, '../examples/pet-store/petStore.openapi.yaml')
@@ -162,6 +163,31 @@ describe('transform mappings', async () => {
     const starts = (result.mappings ?? []).map(([virtualStart]) => virtualStart)
 
     expect(starts).toStrictEqual([...starts].sort((a, b) => a - b))
+  })
+})
+
+describe('transform hooks', () => {
+  const { callHook } = Hookable.prototype
+  const startHooks = ['kubb:build:start', 'kubb:plugins:start']
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  // An installed Kubb fires only one of the start hooks, so this swaps the name. It drops `kubb:build:end`, which Kubb v6 removes.
+  test.each(startHooks)('maps generated names to their spec keys when Kubb fires %s', async (startHook) => {
+    vi.spyOn(Hookable.prototype, 'callHook').mockImplementation(function (this: Hookable<Record<string, Array<unknown>>>, name, ...args) {
+      if (name === 'kubb:build:end') return
+      return callHook.call(this, startHooks.includes(name) ? startHook : name, ...args)
+    })
+    const content = await readFile(fileName, 'utf8')
+    const result = await transform({ fileName, content })
+    const mapped = (result.mappings ?? []).map(([start, length, original, originalLength]) => [
+      result.text.slice(start, start + length),
+      content.slice(original, original + originalLength),
+    ])
+
+    expect(mapped).toContainEqual(['Pet', 'Pet'])
   })
 })
 
