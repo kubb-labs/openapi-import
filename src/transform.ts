@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import ts from '@typescript/typescript6'
 import type { UserConfig } from 'kubb'
-import { type Adapter, Hookable, type KubbHooks } from 'kubb/kit'
+import { type Adapter, type ast, Hookable, type KubbHooks } from 'kubb/kit'
 import { pluginTs, pluginTsName, resolverTs } from '@kubb/plugin-ts'
 import { generateModule } from 'unplugin-kubb'
 import { isMap, parseDocument } from 'yaml'
@@ -79,10 +79,12 @@ function keepSpecCasing(config: UserConfig): UserConfig {
 }
 
 /**
- * The hook that passes the adapter of a build. Kubb renames `kubb:build:start` to `kubb:plugins:start` after
- * 6.0.0-beta.0. An installed Kubb declares only one of the two, so both are typed here.
+ * The hooks that pass the adapter and the files of a build. After 6.0.0-beta.0, Kubb renames `kubb:build:start` to
+ * `kubb:plugins:start` and `kubb:plugins:end` to `kubb:plugins:done`. An installed Kubb can declare only one name of a
+ * pair, so all are typed here.
  */
-type AdapterHooks = Record<'kubb:build:start' | 'kubb:plugins:start', [context: { adapter: Adapter }]>
+type BuildHooks = Record<'kubb:build:start' | 'kubb:plugins:start', [context: { adapter: Adapter }]> &
+  Record<'kubb:plugins:end' | 'kubb:plugins:done', [context: { files: ReadonlyArray<ast.FileNode> }]>
 
 /**
  * Generates the module for one spec with `generateModule` from `unplugin-kubb`, the same one a
@@ -113,7 +115,7 @@ export async function transform({ fileName, content }: TransformParams, config?:
     }
   }
 
-  const hooks = new Hookable<KubbHooks & AdapterHooks>()
+  const hooks = new Hookable<Omit<KubbHooks, keyof BuildHooks> & BuildHooks>()
   const pointers = new Map<string, string>()
   // The adapter the build runs with places pointers in the spec, so any adapter with `locate` works.
   let adapter: Adapter | undefined
@@ -123,11 +125,13 @@ export async function transform({ fileName, content }: TransformParams, config?:
     })
   }
 
-  hooks.hook('kubb:plugins:end', ({ files }) => {
-    for (const source of files.flatMap((file) => file.sources)) {
-      if (source.name && source.pointer) pointers.set(source.name, source.pointer)
-    }
-  })
+  for (const name of ['kubb:plugins:end', 'kubb:plugins:done'] as const) {
+    hooks.hook(name, ({ files }) => {
+      for (const source of files.flatMap((file) => file.sources)) {
+        if (source.name && source.pointer) pointers.set(source.name, source.pointer)
+      }
+    })
+  }
 
   const { text, errors, sources } = await generateModule({
     root: dirname(fileName),
