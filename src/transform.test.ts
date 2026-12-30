@@ -168,17 +168,24 @@ describe('transform mappings', async () => {
 
 describe('transform hooks', () => {
   const { callHook } = Hookable.prototype
-  const startHooks = ['kubb:build:start', 'kubb:plugins:start']
+  // Each pair is one hook under its name in Kubb v5 and in Kubb v6.
+  const pairs = [
+    ['kubb:build:start', 'kubb:plugins:start'],
+    ['kubb:plugins:end', 'kubb:plugins:done'],
+  ]
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  // An installed Kubb fires only one of the start hooks, so this swaps the name. It drops `kubb:build:end`, which Kubb v6 removes.
-  test.each(startHooks)('maps generated names to their spec keys when Kubb fires %s', async (startHook) => {
+  // The installed Kubb fires the names of one major, so this swaps them. It drops `kubb:build:end`, which Kubb v6 removes.
+  test.each([
+    ['v5', 0],
+    ['v6', 1],
+  ])('maps generated names to their spec keys with the hook names of Kubb %s', async (_, major) => {
     vi.spyOn(Hookable.prototype, 'callHook').mockImplementation(function (this: Hookable<Record<string, Array<unknown>>>, name, ...args) {
       if (name === 'kubb:build:end') return
-      return callHook.call(this, startHooks.includes(name) ? startHook : name, ...args)
+      return callHook.call(this, pairs.find((pair) => pair.includes(name))?.[major] ?? name, ...args)
     })
     const content = await readFile(fileName, 'utf8')
     const result = await transform({ fileName, content })
