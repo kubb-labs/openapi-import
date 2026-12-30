@@ -79,6 +79,12 @@ function keepSpecCasing(config: UserConfig): UserConfig {
 }
 
 /**
+ * The hook that passes the adapter of a build. Kubb renames `kubb:build:start` to `kubb:plugins:start` after
+ * 6.0.0-beta.0. An installed Kubb declares only one of the two, so both are typed here.
+ */
+type AdapterHooks = Record<'kubb:build:start' | 'kubb:plugins:start', [context: { adapter: Adapter }]>
+
+/**
  * Generates the module for one spec with `generateModule` from `unplugin-kubb`, the same one a
  * bundler loads. Without a config, only `@kubb/plugin-ts` runs. The spec text comes from the
  * request, so unsaved edits are checked too. It is parsed once and shared by the build, the
@@ -107,14 +113,17 @@ export async function transform({ fileName, content }: TransformParams, config?:
     }
   }
 
-  const hooks = new Hookable<KubbHooks>()
+  const hooks = new Hookable<KubbHooks & AdapterHooks>()
   const pointers = new Map<string, string>()
   // The adapter the build runs with places pointers in the spec, so any adapter with `locate` works.
   let adapter: Adapter | undefined
-  hooks.hook('kubb:build:start', (context) => {
-    adapter = context.adapter
-  })
-  hooks.hook('kubb:build:end', ({ files }) => {
+  for (const name of ['kubb:build:start', 'kubb:plugins:start'] as const) {
+    hooks.hook(name, (context) => {
+      adapter = context.adapter
+    })
+  }
+
+  hooks.hook('kubb:plugins:end', ({ files }) => {
     for (const source of files.flatMap((file) => file.sources)) {
       if (source.name && source.pointer) pointers.set(source.name, source.pointer)
     }
