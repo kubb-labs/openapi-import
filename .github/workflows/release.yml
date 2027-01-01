@@ -12,6 +12,9 @@ on:
 
 permissions: {}
 
+# No cache at all. Caches are not signed, so a poisoned one would run with the npm identity of this workflow.
+cache-mode: none
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -19,16 +22,15 @@ concurrency:
 jobs:
   release:
     name: Release
-    if: github.repository_owner == 'kubb-labs'
+    # `workflow_dispatch` can start from any ref, so the job only runs on the release branch.
+    if: github.repository_owner == 'kubb-labs' && github.ref_name == 'main'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     # id-token: write enables npm OIDC trusted publishing — no NPM_TOKEN needed.
     permissions:
       contents: write
       id-token: write
-      packages: write
       pull-requests: write
-      issues: write
     outputs:
       staged: ${{ steps.release.outputs.staged }}
       staged_packages: ${{ steps.release.outputs.staged_packages }}
@@ -40,10 +42,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Tools
-        uses: kubb-labs/config/.github/setup@581bb7927752df62f5fd1d392414116b790c63e9 # main
+        uses: kubb-labs/config/.github/setup@b030417a91450b224153c9920c4e87ac9873827c # main
         with:
           cache: 'false'
-          force-install: 'true'
 
       - name: Build
         run: pnpm run build
@@ -53,7 +54,7 @@ jobs:
 
       - name: Release
         id: release
-        uses: kubb-labs/config/.github/actions/release@581bb7927752df62f5fd1d392414116b790c63e9 # main
+        uses: kubb-labs/config/.github/actions/release@b030417a91450b224153c9920c4e87ac9873827c # main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -91,15 +92,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup Tools
-        uses: kubb-labs/config/.github/setup@581bb7927752df62f5fd1d392414116b790c63e9 # main
+        uses: kubb-labs/config/.github/setup@b030417a91450b224153c9920c4e87ac9873827c # main
         with:
           cache: 'false'
 
       - name: Promote
-        uses: kubb-labs/config/.github/actions/promote@581bb7927752df62f5fd1d392414116b790c63e9 # main
+        uses: kubb-labs/config/.github/actions/promote@b030417a91450b224153c9920c4e87ac9873827c # main
         with:
           staged-packages: ${{ needs.release.outputs.staged_packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
